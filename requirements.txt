@@ -1,0 +1,4 @@
+# Install the application and its runtime dependencies from pyproject.toml.
+# Run from the project root with:
+#   py -3.12 -m pip install -r requirements.txt
+-e .

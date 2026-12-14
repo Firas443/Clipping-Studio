@@ -1,0 +1,17 @@
+services:
+  video-clipper:
+    build: .
+    ports:
+      - "127.0.0.1:7860:7860"
+    environment:
+      VIDEO_CLIPPER_SOCIAL_ENABLED: "false"
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+      - ./.cache:/app/.cache
+      - ./models:/app/models
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+

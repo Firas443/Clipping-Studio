@@ -1,0 +1,312 @@
+AI VIDEO CLIPPER - STARTUP AND SOCIAL ACCOUNT TUTORIAL
+======================================================
+
+This guide is for Windows 10/11 and PowerShell.
+
+IMPORTANT SECURITY RULES
+------------------------
+1. Never send your client secret, access token, or .account-store folder to anyone.
+2. Every person using a shared copy should create and connect their own developer apps.
+3. Only enter credentials into the PowerShell prompts after the colon.
+4. Do not replace the prompt text with a secret.
+5. The application runs locally at http://127.0.0.1:7860. Keep its terminal open.
+
+
+PART 1 - FIRST-TIME PREPARATION
+===============================
+
+1. Extract the project ZIP to a normal folder.
+
+2. Open the project folder in File Explorer.
+
+3. Double-click:
+
+   setup_windows.bat
+
+   This prepares Python 3.12, the .venv environment, Python packages,
+   FFmpeg/FFprobe, Ollama, and the default qwen3:4b model.
+
+   If double-clicking does not work, open PowerShell in the project folder and run:
+
+   powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1
+
+4. Wait for "Setup complete". The first installation and AI model download can
+   take a while, but later starts are much faster.
+
+
+PART 2 - TURNING THE TOOL ON FROM THE TERMINAL
+==============================================
+
+Every time you want to use the tool:
+
+1. Open PowerShell.
+
+2. Enter the project folder. Change this path if the folder is elsewhere:
+
+   cd "C:\Users\YOUR-NAME\Documents\Clipping ai"
+
+3. Activate the correct Python environment:
+
+   .\.venv\Scripts\Activate.ps1
+
+   If PowerShell blocks the activation script, run these two commands:
+
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   .\.venv\Scripts\Activate.ps1
+
+4. Start the tool:
+
+   python main.py web
+
+5. Your browser should open automatically. If it does not, open:
+
+   http://127.0.0.1:7860
+
+6. Leave the PowerShell window open while using OPUS. Closing that terminal
+   stops the application, generation, and scheduled publishing.
+
+QUICKER START OPTION
+--------------------
+You can also double-click start_web.bat. For first-time social account setup,
+use the PowerShell method because developer credentials must be set in the same
+terminal before the application starts.
+
+TO STOP THE TOOL
+----------------
+Click inside the PowerShell window and press Ctrl+C once. Wait until the server
+closes before shutting down or restarting the computer.
+
+
+PART 3 - SOCIAL ACCOUNT PREPARATION
+===================================
+
+The Connect buttons cannot work until you create a developer application on the
+platform you want to use. Configure the matching redirect/callback URL exactly:
+
+YouTube:
+http://127.0.0.1:8765/oauth/callback/youtube
+
+TikTok:
+http://127.0.0.1:8765/oauth/callback/tiktok
+
+Instagram:
+http://127.0.0.1:8765/oauth/callback/instagram
+
+Only prepare the platforms you plan to use.
+
+YOUTUBE PREPARATION
+-------------------
+1. Open Google Cloud Console: https://console.cloud.google.com/
+2. Create or select a project.
+3. Enable "YouTube Data API v3".
+4. Configure the OAuth consent screen.
+5. If the app is in Testing mode, add the Google account/channel owner under
+   Test users. Otherwise Google may show Error 403: access_denied.
+6. Create an OAuth client and add the exact YouTube callback URL shown above.
+7. Copy the Client ID and create/copy a NEW Client Secret.
+8. Unverified/testing Google projects can restrict API uploads to private.
+
+TIKTOK PREPARATION
+------------------
+1. Open TikTok for Developers: https://developers.tiktok.com/
+2. Create an app and configure Login Kit for Desktop.
+3. Add the exact TikTok callback URL shown above.
+4. Request/enable user.info.basic and video.upload.
+5. Copy the Client Key and Client Secret.
+6. Without TikTok approval for Direct Post, uploads use TikTok's official draft
+   or inbox flow and require finishing the post inside TikTok.
+
+INSTAGRAM PREPARATION
+---------------------
+1. Open Meta for Developers: https://developers.facebook.com/
+2. Create an app and configure Instagram API with Instagram Login.
+3. Add the exact Instagram callback URL shown above.
+4. Request instagram_business_basic and instagram_business_content_publish.
+5. Copy the Instagram App ID and App Secret.
+6. Publishing requires an eligible Instagram Professional account, normally a
+   Creator or Business account. Production permissions may require App Review.
+
+
+PART 4 - ADD ACCOUNTS THROUGH THE WEB APP
+=========================================
+
+Developer credentials must be set BEFORE starting the web app. Open PowerShell,
+enter the project folder, and activate .venv as described in Part 2.
+
+YOUTUBE CREDENTIALS
+-------------------
+$env:YOUTUBE_CLIENT_ID = Read-Host -Prompt "Paste YouTube client ID after the colon"
+$youtubeSecret = Read-Host -Prompt "Paste NEW YouTube client secret after the colon" -AsSecureString
+$env:YOUTUBE_CLIENT_SECRET = [Net.NetworkCredential]::new("", $youtubeSecret).Password
+
+TIKTOK CREDENTIALS
+------------------
+$env:TIKTOK_CLIENT_KEY = Read-Host -Prompt "Paste TikTok client key after the colon"
+$tiktokSecret = Read-Host -Prompt "Paste TikTok client secret after the colon" -AsSecureString
+$env:TIKTOK_CLIENT_SECRET = [Net.NetworkCredential]::new("", $tiktokSecret).Password
+
+INSTAGRAM CREDENTIALS
+---------------------
+$env:INSTAGRAM_APP_ID = Read-Host -Prompt "Paste Instagram app ID after the colon"
+$instagramSecret = Read-Host -Prompt "Paste Instagram app secret after the colon" -AsSecureString
+$env:INSTAGRAM_APP_SECRET = [Net.NetworkCredential]::new("", $instagramSecret).Password
+
+After setting the credentials for the platforms you want, start the app FROM THE
+SAME POWERSHELL WINDOW:
+
+python main.py web
+
+Then in the web page:
+
+1. Find the "Connected accounts" section.
+2. Click Connect YouTube, Connect TikTok, or Connect Instagram.
+3. The platform's official login/authorization page opens.
+4. Sign in to the correct account and approve the requested permissions.
+5. Return to AI Video Clipper and refresh the connected-account list if needed.
+6. Confirm the account says status=connected.
+
+Repeat the Connect process for every account you want. Multiple accounts from the
+same platform can be connected one at a time.
+
+
+PART 5 - ADD ACCOUNTS THROUGH THE TERMINAL
+==========================================
+
+Set the platform credentials from Part 4 in the current PowerShell window. Then
+run one of these commands:
+
+YouTube:
+python main.py accounts connect youtube
+
+TikTok:
+python main.py accounts connect tiktok
+
+Instagram:
+python main.py accounts connect instagram
+
+The official authorization page opens in your browser. Sign in, approve access,
+and wait until the terminal reports that the account is connected.
+
+Show every connected account:
+
+python main.py accounts list
+
+The first column is the CONNECTION_ID. Keep that ID when using terminal publish,
+refresh, or disconnect commands.
+
+Check and refresh one account:
+
+python main.py accounts refresh CONNECTION_ID
+
+Disconnect one account:
+
+python main.py accounts disconnect CONNECTION_ID
+
+Replace CONNECTION_ID with the actual value from "accounts list", for example:
+
+python main.py accounts refresh youtube-YOUR-CONNECTION-ID
+
+
+PART 6 - AFTER ACCOUNTS ARE CONNECTED
+=====================================
+
+The OAuth tokens and retained OAuth client credentials are stored securely for
+the current Windows user. They are not included in the clean share ZIP. Usually,
+you do not need to enter developer credentials again unless you connect/reconnect
+an account, rotate a secret, revoke access, or use a different Windows computer.
+
+Before starting OPUS:
+
+1. Run the app.
+2. Confirm accounts show as connected.
+3. Check the OPUS schedule/calendar and today's publishing times.
+4. Add the campaign video using the required campaign folder/date naming rules.
+5. Confirm campaign rights, sticker/trademark, accounts, and visibility.
+6. Start OPUS and leave the computer awake with the app terminal running.
+
+
+PART 7 - SAFELY SEND THE PROJECT TO A FRIEND
+=============================================
+
+DO NOT delete your campaign folder and DO NOT manually ZIP your working project.
+Your working folder contains private videos, generated clips, publication history,
+account identifiers, cached transcripts, and large local models.
+
+Use the included clean packaging command instead:
+
+1. Open PowerShell in your AI Video Clipper project folder.
+
+2. Run:
+
+   powershell -ExecutionPolicy Bypass -File .\make_share_package.ps1
+
+3. Wait for "Clean share package created". The command prints the exact ZIP path.
+   By default, the ZIP is created in the folder ABOVE the project, with a name
+   similar to:
+
+   AI-Video-Clipper-20261006-205047.zip
+
+4. Send ONLY that generated ZIP to your friend. Do not send the original
+   "Clipping ai" folder.
+
+The clean ZIP automatically excludes:
+
+   .venv                 private/local Python environment
+   .account-store        account references and local authentication data
+   .cache                cached transcripts and processing data
+   campaigns             campaign videos, stickers, state, and backups
+   input                 source videos
+   output                generated clips, schedules, and publication history
+   models                downloaded AI models
+   temp                  temporary processing files
+   .env                  locally saved secrets, if present
+   .git and test caches  development history and temporary files
+
+OAuth login tokens stored by Windows Credential Manager are not placed in the
+project ZIP and cannot be transferred. Your friend must use their own developer
+credentials and connect their own social-media accounts.
+
+Your friend should then:
+
+1. Extract the clean ZIP into a normal writable folder.
+2. Double-click setup_windows.bat, or run:
+
+   powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1
+
+3. Wait for setup to finish.
+4. Read this TUTORIAL.txt file.
+5. Start with start_web.bat or "python main.py web" from the activated .venv.
+6. Create and connect their own YouTube, TikTok, and Instagram credentials.
+
+Running make_share_package.ps1 does not delete or modify your real campaigns.
+It copies only the safe project files into a temporary folder and makes a new ZIP.
+
+
+COMMON PROBLEMS
+===============
+
+"python can't open file C:\Users\...\main.py"
+You are in the wrong folder. Use cd to enter the project folder first.
+
+"Set YOUTUBE_CLIENT_ID before connecting Youtube"
+The app was launched from a different terminal, or the credential was not set.
+Stop the app, set both YouTube environment variables, and start it again from
+that same PowerShell window.
+
+"ReadHost is not recognized"
+The command is Read-Host with a hyphen. Copy the commands in Part 4 exactly.
+
+Google Error 403: access_denied
+Add the Google account as an OAuth test user, verify the correct account is being
+used, and retry. Testing apps only allow approved test users.
+
+The account was connected but does not appear
+Run "python main.py accounts list". If it is listed there, refresh the browser.
+
+Scheduled uploads do not run after closing the laptop
+The local app must be running and the computer must be awake at the scheduled
+time. Open the app and use Publish Due Now if the scheduled time was missed.
+
+I want to send the project without my videos or accounts
+Do not manually delete folders. Follow Part 7 and send only the clean ZIP created
+by make_share_package.ps1.

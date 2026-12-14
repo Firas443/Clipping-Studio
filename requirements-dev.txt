@@ -1,0 +1,2 @@
+# Runtime dependencies plus the test and coverage tools.
+-e .[dev]
